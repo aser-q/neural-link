@@ -5,8 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Neural Link</title>
     <style>
-        body { background-color: #050505; color: #00ff41; font-family: 'Segoe UI', sans-serif; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; overflow: hidden; touch-action: manipulation; }
-        #game-container { text-align: center; width: 95%; max-width: 450px; padding: 20px; background: #0a0a0a; border: 2px solid #00ff41; position: relative; min-height: 650px; display: flex; flex-direction: column; justify-content: center; }
+        body { background-color: #050505; color: #00ff41; font-family: 'Segoe UI', sans-serif; display: flex; min-height: 100vh; min-height: 100dvh; margin: 0; overflow-x: hidden; touch-action: manipulation; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
+        .hint { color: #5f9f72; font-size: .85rem; margin: 0 0 10px; }
+        #game-container { box-sizing: border-box; margin: auto; text-align: center; width: 95%; max-width: 450px; padding: 20px; background: #0a0a0a; border: 2px solid #00ff41; position: relative; min-height: min(650px, 100vh); display: flex; flex-direction: column; justify-content: center; }
         .hidden { display: none !important; }
         .disabled { opacity: 0.3; pointer-events: none; }
         #timer-box { font-size: 2.8rem; color: #ff1f1f; font-weight: bold; margin-bottom: 10px; min-width: 120px; }
@@ -26,19 +27,19 @@
         .node { height: 90px; background: #111; border: 3px solid #333; border-radius: 15px; cursor: pointer; }
         .node.flash { background: #fff !important; }
         .node.active { background: #00ff41 !important; }
-        .grid-s4 { display: grid; grid-template-columns: repeat(6, 1fr); gap: 0; margin: 10px auto; background: #111; border: 1px solid #333; width: 330px; height: 330px; position: relative; align-self: center; }
-        .cell-s4 { width: 55px; height: 55px; border: 1px solid rgba(0,255,65,0.05); position: relative; display: flex; justify-content: center; align-items: center; box-sizing: border-box; }
+        .grid-s4 { display: grid; grid-template-columns: repeat(6, 1fr); gap: 0; margin: 10px auto; background: #111; border: 1px solid #333; width: min(330px, calc(100vw - 110px)); aspect-ratio: 1 / 1; grid-template-rows: repeat(6, 1fr); position: relative; align-self: center; }
+        .cell-s4 { width: auto; height: auto; min-width: 0; min-height: 0; border: 1px solid rgba(0,255,65,0.05); position: relative; display: flex; justify-content: center; align-items: center; box-sizing: border-box; }
         .source-mark { position: absolute; top: -10px; width: 12px; height: 12px; background: #00ff41; box-shadow: 0 0 10px #00ff41; z-index: 10; }
         .target-ui { position: absolute; right: -40px; display: flex; align-items: center; z-index: 5; pointer-events: none; }
         .target-line { width: 40px; height: 8px; background: #333; transition: 0.3s; }
         .target-node { width: 35px; height: 35px; background: #222; border: 2px solid #444; transition: 0.3s; }
         .active-target .target-node { background: #00ff41 !important; box-shadow: 0 0 20px #00ff41; border-color: #fff; }
         .active-target .target-line { background: #00ff41 !important; }
-        .tile-s4 { width: 100%; height: 100%; cursor: grab; display: flex; justify-content: center; align-items: center; z-index: 2; }
+        .tile-s4 { width: 100%; height: 100%; cursor: grab; touch-action: none; display: flex; justify-content: center; align-items: center; z-index: 2; }
         .tile-s4 svg { width: 100%; height: 100%; stroke: #333; stroke-width: 14; fill: none; transition: 0.2s; }
         .tile-s4.powered svg { stroke: #00ff41; filter: drop-shadow(0 0 8px #00ff41); }
         #inventory { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; padding: 10px; background: #080808; border: 1px solid #222; max-height: 140px; overflow-y: auto; }
-        .inv-slot { width: 50px; height: 50px; border: 1px solid #222; display: flex; justify-content: center; align-items: center; position: relative; }
+        .inv-slot { aspect-ratio: 1 / 1; min-width: 0; border: 1px solid #222; display: flex; justify-content: center; align-items: center; position: relative; }
         .action-btn { width: 100%; padding: 18px; background: #00ff41; color: #000; border: none; font-weight: bold; font-size: 1.2rem; border-radius: 5px; cursor: pointer; margin-top: 10px; }
         #fail-overlay, #success-overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.98); display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 9999; }
     </style>
@@ -67,6 +68,7 @@
 
     <div id="s4-container">
         <h2>NEURAL LINK</h2>
+        <p class="hint">Drag the pieces onto the grid. Enter starts.</p>
         <div class="grid-s4" id="grid-s4"></div>
         <div id="inventory" class="hidden"></div>
         <button id="s4-btn" class="action-btn" onclick="startS4()">START ROUTING</button>
@@ -378,7 +380,7 @@
         check(startPos.x, 0, 0);
     }
 
-    document.ontouchmove = e => { if(!dragged || !gameActive || currentStage !== 4) return; e.preventDefault(); let t = e.touches[0]; dragged.style.left = (t.clientX - 30) + 'px'; dragged.style.top = (t.clientY - 30) + 'px'; };
+    document.addEventListener('touchmove', e => { if(!dragged || !gameActive || currentStage !== 4) return; e.preventDefault(); let t = e.touches[0]; dragged.style.left = (t.clientX - 30) + 'px'; dragged.style.top = (t.clientY - 30) + 'px'; }, { passive: false });
     document.ontouchend = e => {
         if(!dragged || currentStage !== 4) return;
         dragged.style.display = 'none';
@@ -388,6 +390,33 @@
         if(cell && gameActive) { dropS4Tile(cell); } else { if(originalParent) originalParent.appendChild(dragged); }
         dragged = null;
     };
+
+    // ===== Keyboard support (laptops / desktops) =====
+    // Enter: start the stage, retry, or continue. Stage 2: type digits 0-9 (Backspace deletes).
+    // Stage 3: keys 1-4 press the four pads (1 2 on top, 3 4 below).
+    function delNum() {
+        if (!gameActive || isProcessing || currentStage !== 2 || currentGuess.length === 0 || currentGuess.length >= 4) return;
+        currentGuess = currentGuess.slice(0, -1);
+        for (let i = 0; i < 4; i++) document.getElementById(`d${i}`).innerText = currentGuess[i] || "";
+    }
+    document.addEventListener('keydown', e => {
+        if (e.ctrlKey || e.metaKey || e.altKey) return;
+        const k = e.key;
+        const shown = id => { const el = document.getElementById(id); return el && !el.classList.contains('hidden'); };
+        if (k === 'Enter') {
+            if (shown('fail-overlay')) { retryCurrentStage(); e.preventDefault(); return; }
+            if (shown('success-overlay')) { if (shown('next-btn')) goToNextStage(); else resetToStageOne(); e.preventDefault(); return; }
+            const startId = { 1: 's1-btn', 3: 's3-btn', 4: 's4-btn' }[currentStage];
+            if (startId && shown(startId)) { document.getElementById(startId).click(); e.preventDefault(); }
+            return;
+        }
+        if (currentStage === 2) {
+            if (/^[0-9]$/.test(k)) { pressNum(k); e.preventDefault(); }
+            else if (k === 'Backspace') { delNum(); e.preventDefault(); }
+        } else if (currentStage === 3 && /^[1-4]$/.test(k)) {
+            handleNodeClick(parseInt(k, 10) - 1); e.preventDefault();
+        }
+    });
 </script>
 </body>
 </html>
